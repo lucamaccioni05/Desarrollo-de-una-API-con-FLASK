@@ -89,7 +89,7 @@ def busca_feriado_pelicula():
     feriado.fetch_holidays()
     holiday = feriado.holiday
     
-    responseP = {
+    response = {
         'pelicula': peli_feriado,
         'holiday': holiday
     }
