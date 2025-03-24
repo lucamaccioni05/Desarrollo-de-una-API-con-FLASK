@@ -1,4 +1,10 @@
 from flask import Flask, jsonify, request
+#Se importan las siguientes librerias para poder trabajar con caracteres unicode.
+import json
+from unidecode import unidecode
+import random
+from proximo_feriado import NextHoliday
+
 
 app = Flask(__name__)
 peliculas = [
@@ -18,15 +24,48 @@ peliculas = [
 
 
 def obtener_peliculas():
-    return jsonify(peliculas)
+    # Lógica para obtener la lista completa de películas
+    return json.dumps(peliculas, ensure_ascii=False, indent=4)
 
 
 def obtener_pelicula(id):
     # Lógica para buscar la película por su ID y devolver sus detalles
-    return jsonify(pelicula_encontrada)
+    for pelicula in peliculas:
+        if pelicula["id"] == id:
+            return json.dumps(pelicula, ensure_ascii=False) + "\n"
+    return json.dumps({"error": "Película no encontrada"}, ensure_ascii=False) + "\n"
 
+def obtener_pelicula_genero(genero):
+    # Lógica para busar el listado de películas de un género específico
+    peliculas_del_genero = []
+    for pelicula in peliculas:
+        if pelicula["genero"] == genero:
+            peliculas_del_genero.append(pelicula)
+    return json.dumps(peliculas_del_genero, ensure_ascii=False)
+
+def obtener_pelicula_random():
+    # Lógica para obtener una película random
+    return json.dumps(random.choice(peliculas), ensure_ascii=False) + "\n"
+
+def obtener_pelicula__random_genero(genero):
+    # Lógica para busar el listado de películas de un género específico
+    peliculas_del_genero = []
+    for pelicula in peliculas:
+        if pelicula["genero"] == genero:
+            peliculas_del_genero.append(pelicula)
+    return json.dumps(random.choice(peliculas_del_genero), ensure_ascii=False) + "\n"
+
+def buscar_pelicula():
+# Lógica que devuelve todas las peliculas que coincidan con search
+    peliculas_encontradas = []
+    palabra = request.args.get('titulo').lower()
+    for pelicula in peliculas:
+        if palabra in pelicula['titulo'].lower():
+            peliculas_encontradas.append(pelicula)
+    return json.dumps(peliculas_encontradas, ensure_ascii=False, indent=4) + "\n"
 
 def agregar_pelicula():
+    #Lógica para agregar una pelicula a la lista
     nueva_pelicula = {
         'id': obtener_nuevo_id(),
         'titulo': request.json['titulo'],
@@ -34,17 +73,49 @@ def agregar_pelicula():
     }
     peliculas.append(nueva_pelicula)
     print(peliculas)
-    return jsonify(nueva_pelicula), 201
+    return json.dumps({'mensaje': 'Película agregada correctamente'}, ensure_ascii=False) + "\n"
+
+
+def busca_feriado_pelicula():
+    #Busca la proxima fecha feriado y recomienda una peli segun el genero para ese dia
+    genero = request.args.get('genero')
+    peli_recomendada= []
+    
+    for peli in peliculas:
+        if genero == peli['genero']:
+            peli_recomendada.append(peli)
+    peli_feriado=random.choice(peli_recomendada)
+    next_holiday = NextHoliday()
+    next_holiday.fetch.holidays()
+    holiday = next_holiday.holiday
+    
+    response = {
+        'pelicula': peli_feriado,
+        'holiday': holiday
+    }
+    
+    return json.dumps(response)
+    
+        
 
 
 def actualizar_pelicula(id):
     # Lógica para buscar la película por su ID y actualizar sus detalles
-    return jsonify(pelicula_actualizada)
+    for pelicula in peliculas:
+        if pelicula["id"] == id:
+            pelicula['titulo'] = request.json['titulo']
+            pelicula['genero'] = request.json['genero']
+            return json.dumps({'mensaje': 'Película actualizada correctamente'}, ensure_ascii=False) + "\n"
+    return json.dumps({'mensaje': 'Película no encontrada'}, ensure_ascii=False) + "\n"
 
 
 def eliminar_pelicula(id):
     # Lógica para buscar la película por su ID y eliminarla
-    return jsonify({'mensaje': 'Película eliminada correctamente'})
+    for pelicula in peliculas:
+        if pelicula["id"]==id:
+            peliculas.remove(pelicula)
+            return json.dumps({'mensaje': 'Película eliminada correctamente'}, ensure_ascii=False) + "\n"
+    return json.dumps({"error": "Película no encontrada \n"}, ensure_ascii=False) + "\n"
 
 
 def obtener_nuevo_id():
@@ -55,11 +126,27 @@ def obtener_nuevo_id():
         return 1
 
 
-app.add_url_rule('/peliculas', 'obtener_peliculas', obtener_peliculas, methods=['GET'])
-app.add_url_rule('/peliculas/<int:id>', 'obtener_pelicula', obtener_pelicula, methods=['GET'])
-app.add_url_rule('/peliculas', 'agregar_pelicula', agregar_pelicula, methods=['POST'])
-app.add_url_rule('/peliculas/<int:id>', 'actualizar_pelicula', actualizar_pelicula, methods=['PUT'])
-app.add_url_rule('/peliculas/<int:id>', 'eliminar_pelicula', eliminar_pelicula, methods=['DELETE'])
+app.add_url_rule('/peliculas', 'obtener_peliculas',
+                  obtener_peliculas, methods=['GET'])
+app.add_url_rule('/peliculas/<int:id>', 'obtener_pelicula', 
+                  obtener_pelicula, methods=['GET'])
+app.add_url_rule('/peliculas/<string:genero>', 'obtener_pelicula_genero', 
+                  obtener_pelicula_genero, methods=['GET'])
+app.add_url_rule('/peliculas/random', 'obtener_pelicula_random', 
+                  obtener_pelicula_random, methods=['GET'])
+app.add_url_rule('/peliculas/<string:genero>/random', 'obtener_pelicula_random_genero', 
+                  obtener_pelicula__random_genero, methods=['GET'])
+app.add_url_rule('/peliculas/buscar', 'buscar_pelicula', 
+                  buscar_pelicula, methods=['GET'])
+app.add_url_rule('/peliculas', 'agregar_pelicula', 
+                  agregar_pelicula, methods=['POST'])
+app.add_url_rule('/peliculas/<int:id>', 'actualizar_pelicula', 
+                  actualizar_pelicula, methods=['PUT'])
+app.add_url_rule('/peliculas/<int:id>', 'eliminar_pelicula', 
+                  eliminar_pelicula, methods=['DELETE'])
+app.add_url_rule('/peliculas/feriado',  
+                  busca_feriado_pelicula, methods=['GET'])
+
 
 if __name__ == '__main__':
     app.run()
