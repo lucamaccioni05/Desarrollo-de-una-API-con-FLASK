@@ -85,16 +85,16 @@ def busca_feriado_pelicula():
         if genero == peli['genero']:
             peli_recomendada.append(peli)
     peli_feriado=random.choice(peli_recomendada)
-    next_holiday = NextHoliday()
-    next_holiday.fetch.holidays()
-    holiday = next_holiday.holiday
+    feriado = NextHoliday()
+    feriado.fetch_holidays()
+    holiday = feriado.holiday
     
-    response = {
+    responseP = {
         'pelicula': peli_feriado,
         'holiday': holiday
     }
     
-    return json.dumps(response)
+    return json.dumps(response, ensure_ascii=False) + "\n"
     
         
 
@@ -144,7 +144,7 @@ app.add_url_rule('/peliculas/<int:id>', 'actualizar_pelicula',
                   actualizar_pelicula, methods=['PUT'])
 app.add_url_rule('/peliculas/<int:id>', 'eliminar_pelicula', 
                   eliminar_pelicula, methods=['DELETE'])
-app.add_url_rule('/peliculas/feriado',  
+app.add_url_rule('/peliculas/feriado', 'busca_feriado_pelicula',
                   busca_feriado_pelicula, methods=['GET'])
 
 
