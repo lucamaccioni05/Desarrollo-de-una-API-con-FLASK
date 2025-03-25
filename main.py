@@ -116,14 +116,16 @@ def actualizar_pelicula(id):
 
 def eliminar_pelicula(id):
     # Lógica para buscar la película por su ID y eliminarla
-    for pelicula in peliculas:
-        if pelicula["id"]==id:
-            peliculas.remove(pelicula)
+    if id > len(peliculas) or id <= 0:
+        return json.dumps({"mensaje": "Película no encontrada \n"}, ensure_ascii=False) + "\n"
+    if id > 0:
+        for pelicula in peliculas:
+            if pelicula["id"]==id:
+                peliculas.remove(pelicula)
         for pelicula in peliculas:
             if pelicula["id"]>id:
                 pelicula["id"] = pelicula["id"]-1
         return json.dumps({'mensaje': 'Película eliminada correctamente'}, ensure_ascii=False) + "\n"
-    return json.dumps({"mensaje": "Película no encontrada \n"}, ensure_ascii=False) + "\n"
 
 
 def obtener_nuevo_id():
