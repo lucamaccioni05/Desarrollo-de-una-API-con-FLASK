@@ -25,7 +25,7 @@ peliculas = [
 
 def obtener_peliculas():
     # Lógica para obtener la lista completa de películas
-    return json.dumps(peliculas, ensure_ascii=False, indent=4)
+    return json.dumps(peliculas, ensure_ascii=False, indent=4) + '\n'
 
 
 def obtener_pelicula(id):
@@ -39,11 +39,11 @@ def obtener_pelicula_genero(genero):
     # Lógica para busar el listado de películas de un género específico
     peliculas_del_genero = []
     for pelicula in peliculas:
-        if pelicula["genero"] == genero:
+        if pelicula["genero"].lower() == genero.lower():
             peliculas_del_genero.append(pelicula)
-        if len(peliculas_del_genero) == 0:
-            return json.dumps({'mensaje': 'Género no encontrado'}, ensure_ascii=False) + "\n"
-    return json.dumps(peliculas_del_genero, ensure_ascii=False)
+    if len(peliculas_del_genero) == 0:
+        return json.dumps({'mensaje': 'Género no encontrado'}, ensure_ascii=False) + "\n"
+    return json.dumps(peliculas_del_genero, ensure_ascii=False) + "\n"
 
 def obtener_pelicula_random():
     # Lógica para obtener una película random
@@ -53,10 +53,10 @@ def obtener_pelicula__random_genero(genero):
     # Lógica para busar el listado de películas de un género específico
     peliculas_del_genero = []
     for pelicula in peliculas:
-        if pelicula["genero"] == genero:
+        if pelicula["genero"].lower() == genero.lower():
             peliculas_del_genero.append(pelicula)
-        if len(peliculas_del_genero) == 0:
-            return json.dumps({'mensaje': 'Género no encontrado'}, ensure_ascii=False) + "\n"
+    if len(peliculas_del_genero) == 0:
+        return json.dumps({'mensaje': 'Género no encontrado'}, ensure_ascii=False) + "\n"
     return json.dumps(random.choice(peliculas_del_genero), ensure_ascii=False) + "\n"
 
 def buscar_pelicula():
@@ -67,8 +67,8 @@ def buscar_pelicula():
     for pelicula in peliculas:
         if palabra in pelicula['titulo'].lower():
             peliculas_encontradas.append(pelicula)
-        if len(peliculas_encontradas) == 0:
-            return json.dumps({'mensaje': 'No se encontraron películas'}, ensure_ascii=False) + "\n"
+    if len(peliculas_encontradas) == 0:
+        return json.dumps({'mensaje': 'No se encontraron películas'}, ensure_ascii=False) + "\n"
     return json.dumps(peliculas_encontradas, ensure_ascii=False, indent=4) + "\n"
 
 def agregar_pelicula():
@@ -80,7 +80,7 @@ def agregar_pelicula():
     }
     peliculas.append(nueva_pelicula)
     print(peliculas)
-    return json.dumps({'mensaje': 'Película agregada correctamente'}, ensure_ascii=False) + "\n"
+    return json.dumps(nueva_pelicula, ensure_ascii=False), 201
 
 
 def buscar_feriado_pelicula():
@@ -101,7 +101,7 @@ def buscar_feriado_pelicula():
         'pelicula': peli_feriado,
         'holiday': holiday
     }
-    return json.dumps(response, ensure_ascii=False) + "\n"
+    return json.dumps(response, ensure_ascii=False, indent=4) + "\n"
     
 
 def actualizar_pelicula(id):
@@ -110,7 +110,7 @@ def actualizar_pelicula(id):
         if pelicula["id"] == id:
             pelicula['titulo'] = request.json['titulo']
             pelicula['genero'] = request.json['genero']
-            return json.dumps({'mensaje': 'Película actualizada correctamente'}, ensure_ascii=False) + "\n"
+            return json.dumps(pelicula, ensure_ascii=False) + "\n"
     return json.dumps({'mensaje': 'Película no encontrada'}, ensure_ascii=False) + "\n"
 
 
@@ -119,7 +119,10 @@ def eliminar_pelicula(id):
     for pelicula in peliculas:
         if pelicula["id"]==id:
             peliculas.remove(pelicula)
-            return json.dumps({'mensaje': 'Película eliminada correctamente'}, ensure_ascii=False) + "\n"
+        for pelicula in peliculas:
+            if pelicula["id"]>id:
+                pelicula["id"] = pelicula["id"]-1
+        return json.dumps({'mensaje': 'Película eliminada correctamente'}, ensure_ascii=False) + "\n"
     return json.dumps({"mensaje": "Película no encontrada \n"}, ensure_ascii=False) + "\n"
 
 
