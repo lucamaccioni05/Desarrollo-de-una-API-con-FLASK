@@ -55,6 +55,38 @@ class NextHoliday:
             print("Tipo:")
 
             print(self.holiday['tipo'])
+    
+    
+    def buscar_proximo_feriado_por_tipo(self, tipo):
+        #Nuevo método para buscar el próximo feriado por tipo
+        response = requests.get(get_url(self.year))
+        data = response.json()
+        print(data)
+        #tipos_disponibles= set(h['tipo'].lower() for h in data)
+        #print ("Tipos de feriados disponibles : ", tipos_disponibles) 
+        
+
+        # Filtra los feriados por tipo
+        feriados_del_tipo = [h for h in data if h['tipo'].lower() == tipo.lower()]
+        #print (feriados_del_tipo)
+
+        if feriados_del_tipo:
+            # Ordena los feriados por fecha y devuelve el primero que sea después de hoy
+            today = date.today()
+            feriados_futuros = [
+                h for h in feriados_del_tipo if (h['mes'] > today.month) or 
+                (h['mes'] == today.month and h['dia'] > today.day)
+            ]
+
+            if feriados_futuros:
+                # Si encontramos feriados futuros, tomamos el primero
+                self.holiday = feriados_futuros[0]
+                self.loading = False
+                return self.holiday
+            else:
+                return None  # No hay feriados futuros del tipo
+        else:
+            return None  # No se encontraron feriados de ese tipo
 
 next_holiday = NextHoliday()
 next_holiday.fetch_holidays()

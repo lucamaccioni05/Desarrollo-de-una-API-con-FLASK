@@ -83,6 +83,23 @@ def agregar_pelicula():
     return json.dumps(nueva_pelicula, ensure_ascii=False), 201
 
 
+def buscar_feriados():
+    tipo = request.args.get('tipo')  # Obtener el tipo de feriado desde la URL
+    print (tipo)
+    if tipo:
+        feriado = NextHoliday()
+        feriado_info = feriado.buscar_proximo_feriado_por_tipo(tipo)  # Pasar el tipo a la función
+        if feriado_info:
+            return json.dumps(feriado_info, ensure_ascii=False, indent=4), 200
+        else:
+            return jsonify({'mensaje': 'No se encontraron feriados de ese tipo'}), 404
+    else:
+        return jsonify({'mensaje': 'Tipo de feriado no proporcionado'}), 400
+
+
+        
+
+
 def buscar_feriado_pelicula():
     #Busca la proxima fecha feriado y recomienda una peli segun el genero para ese dia
     genero = request.args.get('genero')
@@ -154,6 +171,8 @@ app.add_url_rule('/peliculas/<int:id>', 'actualizar_pelicula',
                   actualizar_pelicula, methods=['PUT'])
 app.add_url_rule('/peliculas/<int:id>', 'eliminar_pelicula', 
                   eliminar_pelicula, methods=['DELETE'])
+app.add_url_rule('/feriados', 'buscar_feriados', 
+                 buscar_feriados, methods=['GET'])
 app.add_url_rule('/peliculas/feriado', 'buscar_feriado_pelicula',
                   buscar_feriado_pelicula, methods=['GET'])
 
