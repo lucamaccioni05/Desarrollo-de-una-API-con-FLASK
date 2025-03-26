@@ -80,7 +80,7 @@ def agregar_pelicula():
     }
     peliculas.append(nueva_pelicula)
     print(peliculas)
-    return json.dumps(nueva_pelicula, ensure_ascii=False), 201
+    return jsonify(nueva_pelicula, ensure_ascii=False), 201
 
 
 def buscar_feriados():
@@ -94,7 +94,7 @@ def buscar_feriados():
         else:
             return jsonify({'mensaje': 'No se encontraron feriados de ese tipo'}), 404
     else:
-        return jsonify({'mensaje': 'Tipo de feriado no proporcionado'}), 400
+        return jsonify({'mensaje': 'Tipo de feriado no proporcionado'}), 404
 
 
         

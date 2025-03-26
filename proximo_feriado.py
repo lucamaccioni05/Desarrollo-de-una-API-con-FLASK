@@ -61,9 +61,6 @@ class NextHoliday:
         #Nuevo método para buscar el próximo feriado por tipo
         response = requests.get(get_url(self.year))
         data = response.json()
-        print(data)
-        #tipos_disponibles= set(h['tipo'].lower() for h in data)
-        #print ("Tipos de feriados disponibles : ", tipos_disponibles) 
         
 
         # Filtra los feriados por tipo
